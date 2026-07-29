@@ -1,67 +1,47 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import {
-    createNativeStackNavigator
-} from '@react-navigation/native-stack';
-
-
-import LoginScreen from '../screens/LoginScreen';
-import ProductListScreen from '../screens/ProductListScreen';
-
-
-const Stack = createNativeStackNavigator();
-
+import AuthStack from './AuthStack';
+import MainTabs from './MainTabs';
 
 export default function AppNavigator() {
 
-    const [loggedIn, setLoggedIn] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [isLogin, setIsLogin] = useState(false);
 
+    useEffect(() => {
+        checkLogin();
+    }, []);
 
-    return (
+    const checkLogin = async () => {
+        try {
+            const token = await AsyncStorage.getItem('token');
 
-        <Stack.Navigator
-            screenOptions={{
-                headerShown: false
-            }}
-        >
-
-
-            {
-                loggedIn ?
-
-                    (
-                        <Stack.Screen
-                            name="Products"
-                            component={ProductListScreen}
-                        />
-                    )
-
-                    :
-
-                    (
-                        <Stack.Screen
-                            name="Login"
-                        >
-
-                            {
-                                props =>
-
-                                    <LoginScreen
-                                        {...props}
-                                        setLoggedIn={setLoggedIn}
-                                    />
-
-                            }
-
-                        </Stack.Screen>
-                    )
-
+            if (token) {
+                setIsLogin(true);
             }
+        } catch (e) { }
 
+        setLoading(false);
+    };
 
-        </Stack.Navigator>
+    if (loading) {
+        return (
+            <View
+                style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center'
+                }}>
+                <ActivityIndicator size="large" />
+            </View>
+        );
+    }
 
-
+    return isLogin ? (
+        <MainTabs setIsLogin={setIsLogin} />
+    ) : (
+        <AuthStack setIsLogin={setIsLogin} />
     );
-
 }
